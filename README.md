@@ -18,3 +18,13 @@ Set `QF_CLIENT_ID` and `QF_CLIENT_SECRET` in your environment for authenticated 
 Datasets, review CSVs, audio, generated decks, the local virtual environment, and audit evidence are excluded from Git. Obtain inputs under their applicable permissions; see the source inventory and licensing findings in the audit. The repository alone is not a complete reproducible input bundle. No blanket redistribution license is asserted for third-party content.
 
 The audit describes the pre-publication snapshot. Notebook output removal and credential externalization were performed afterward to prepare this repository for GitHub.
+
+## Remediation foundation
+
+Work is on `remediation`. See [state protection](docs/STATE_PROTECTION.md),
+[Python workflow contracts](docs/PYTHON_WORKFLOW.md) and
+[source viability inventory](docs/SOURCE_VIABILITY.md).
+The new standard-library CLI currently exposes stage contracts only:
+`PYTHONPATH="$PWD/src" python3 -m quran_vocab.cli stages`.
+Notebook computation has not yet been extracted. Notebook 03 now writes an
+exclusive-create proposed queue; it does not replace durable manual decisions.
