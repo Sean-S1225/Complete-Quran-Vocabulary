@@ -1,4 +1,4 @@
-"""Stage contracts v1; extraction of computation is a later remediation step."""
+"""Stage contracts v1; corpus/evidence extraction implemented, downstream stages pending."""
 from dataclasses import dataclass
 
 SCHEMA_VERSION = 1

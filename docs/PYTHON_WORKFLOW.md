@@ -46,3 +46,36 @@ PYTHONPATH="$PWD/src" python3 -m unittest discover -s tests -v
 ```
 
 Only stage inspection is executable in the CLI. Corpus/build/acquire commands are intentionally absent until extraction. Imports have no corpus/network/write effects. A complete dependency lock/runtime parity test remains later work; the skeleton uses only the standard library. No claim is made that the notebooks have been converted already.
+
+## Steps 4–6 update — cached computation available
+
+The earlier foundation section describes the step 2 baseline. `corpus` and
+`evidence` CLI commands are now implemented, consuming explicit local source
+snapshots and publishing a new isolated `result/` directory with hashes/manifests.
+`corrected-v1` is the default; `legacy-parity` is an explicit diagnostic mode that
+retains known historical data choices. No network or manual decision writes occur.
+
+```bash
+PYTHONPATH="$PWD/src" CompleteQuranVocabulary/bin/python -m quran_vocab.cli corpus --input-dir "$PWD" --output-dir "$PWD/builds/corpus-candidate"
+PYTHONPATH="$PWD/src" CompleteQuranVocabulary/bin/python -m quran_vocab.cli evidence --input-dir "$PWD" --output-dir "$PWD/builds/evidence-candidate"
+PYTHONPATH="$PWD/src" CompleteQuranVocabulary/bin/python -m quran_vocab.cli report frequency --occurrences "$PWD/QuranTotalMergedDatabase.csv" --output-dir "$PWD/builds/frequency-report"
+```
+
+After local installation from `pyproject.toml`, `quran-vocab` is the equivalent
+entry point. Runtime dependencies are declared; the full pinned environment is
+still P15 work. `evidence` defaults to installed CAMeL analysis; install the
+`morphology` extra and its permitted resource separately. `--without-camel` is
+explicit diagnostic mode and cannot claim full frozen parity. `--csv-exports`
+streams optional large nested CSV copies; pickles and manifests are the normal
+internal outputs. Only load these locally generated/trusted pickles.
+
+`corpus/build.py` extracts 01 c3–6/9–11, `corpus/morphology.py` extracts 01 c2/4,
+`lexicon/evidence.py` extracts 03 computational cells without writers, and
+`reports/frequency.py` replaces optional02 counting/coverage. `corpus/orthography.py`
+uses only 04 c4's coordinate-token functions to reconcile source spellings; it
+is not the future learner-facing context module, and does not claim D11 is fixed.
+Raw source token strings and all discrepancies are retained separately.
+
+The corrected candidate is deliberately not copied over production frozen tables
+or handed to old 04 automatically. Those integration, linguistic and package
+corrections remain steps 7–12. Manual decisions and studied notes are preserved.

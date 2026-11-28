@@ -6,6 +6,8 @@ The safe sequence is: preserve decisions → settle identity and source alignmen
 
 ## Evidence and current state
 
+Implementation update (2026-11-28): locally actionable steps 1–6 are implemented on `remediation`; see `docs/REMEDIATION_STEP_RESULTS.md` and `AUDIT_PROGRESS.md` for exact evidence and open external prerequisites. Steps 4–6 produce isolated corrected corpus/evidence candidates, not a validated deck or migrated Anki collection. The original audit baseline and finding verdicts below remain historical evidence.
+
 This plan consolidates `AUDIT_REPORT.md`, `CODEX_AUDIT_HANDOFF.md`, `AUDIT_PROGRESS.md`, and retained `audit_evidence/` scripts, logs and samples. Existing offline replay, sampling, network research and Anki experiments were reused; no expensive audit was repeated. Notebook cell references are the audit's **zero-based JSON cell indices**, not displayed execution numbers. `01`, `02`, `03`, `04` below mean `01_build_corpus.ipynb`, `02_frequency_analysis.ipynb`, `03_build_vocabulary.ipynb`, `04_build_Anki.ipynb` respectively.
 
 Established baseline: 4,875 lexemes, 77,885 included lexical segments, 77,429 orthographic words, 6,236 ayahs; 278 manual rows, 188 accepted and 90 pending. Fresh 04 has 461 Auto-QA rows. The saved final CSV applies only 178 reviews and the production APKG has 100 notes. These are baseline observations, **not counts to hard-code after an intentional identity-policy change**.

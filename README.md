@@ -11,7 +11,7 @@ Read `AUDIT_REPORT.md` before relying on generated cards. The audit identifies u
 3. `03_build_vocabulary.ipynb`: build lexical evidence and frozen tables.
 4. `04_build_Anki.ipynb`: finalize cards and build an Anki package.
 
-`manual_review.py` and `qa_review.py` manage review decisions. **Notebook 03 currently overwrites the manual-review CSV; preserve existing decisions before running it.**
+`manual_review.py` and `qa_review.py` manage review decisions. Notebook 03 now writes a separate proposed queue. Legacy notebooks still contain unresolved generation defects; use the isolated Python candidates below for remediation.
 
 Set `QF_CLIENT_ID` and `QF_CLIENT_SECRET` in your environment for authenticated ingestion. Previously embedded credentials must be rotated if exposed.
 
@@ -24,7 +24,19 @@ The audit describes the pre-publication snapshot. Notebook output removal and cr
 Work is on `remediation`. See [state protection](docs/STATE_PROTECTION.md),
 [Python workflow contracts](docs/PYTHON_WORKFLOW.md) and
 [source viability inventory](docs/SOURCE_VIABILITY.md).
-The new standard-library CLI currently exposes stage contracts only:
-`PYTHONPATH="$PWD/src" python3 -m quran_vocab.cli stages`.
-Notebook computation has not yet been extracted. Notebook 03 now writes an
-exclusive-create proposed queue; it does not replace durable manual decisions.
+Cached 01/03 computation is now extracted into Python. With the existing local
+environment and permitted source snapshots:
+
+```bash
+PYTHONPATH="$PWD/src" CompleteQuranVocabulary/bin/python -m quran_vocab.cli stages
+PYTHONPATH="$PWD/src" CompleteQuranVocabulary/bin/python -m quran_vocab.cli evidence --input-dir "$PWD" --output-dir "$PWD/builds/my-candidate" --profile corrected-v1
+PYTHONPATH="$PWD/src" CompleteQuranVocabulary/bin/python -m unittest discover -s tests -v
+```
+
+Outputs are isolated under `result/`; an existing output directory is rejected.
+The corrected profile uses the adjudicated QAC snapshot, excludes bound pronouns,
+keeps explicit aliases/provenance, preserves English `None`, and uses validated
+Tanzil orthographic coordinates. Full 04 finalization/audio/Anki extraction remains
+step 7 onward. These candidate tables are not a validated deck. See
+[implementation evidence](docs/REMEDIATION_STEP_RESULTS.md) and
+[identity/migration policy](docs/IDENTITY_POLICY.md).

@@ -19,3 +19,8 @@ audit_evidence/
 # Inactive experiments
 03_build_vocabulary copy.ipynb
 test.ipynb
+# Isolated remediation builds and private review history
+builds/
+*.csv.history/
+*.csv.lock
+*.egg-info/
