@@ -13,6 +13,11 @@ def main(argv=None):
     frequency=report.add_parser('frequency')
     frequency.add_argument('--occurrences',type=Path,required=True)
     frequency.add_argument('--output-dir',type=Path,required=True)
+    finalize=commands.add_parser('finalize',help='Offline unresolved review candidates; no audio/package build')
+    finalize.add_argument('--input-dir',type=Path,required=True)
+    finalize.add_argument('--evidence-dir',type=Path,required=True)
+    finalize.add_argument('--output-dir',type=Path,required=True)
+    finalize.add_argument('--acceptances',type=Path,help='Optional evidence-bound adjudication ledger; never inferred from legacy Reviewed')
     for name in ['corpus','evidence']:
         stage=commands.add_parser(name)
         stage.add_argument('--input-dir',type=Path,required=True)
@@ -23,6 +28,9 @@ def main(argv=None):
     args=parser.parse_args(argv)
     if args.command=='stages':
         print(json.dumps({'schema_version':SCHEMA_VERSION,'stages':{name:vars(stage) for name,stage in STAGES.items()}},indent=2))
+    elif args.command=='finalize':
+        from .finalize.pipeline import run_finalize
+        print(json.dumps(run_finalize(args.input_dir,args.evidence_dir,args.output_dir,acceptance_path=args.acceptances),indent=2))
     elif args.command=='report':
         import pandas as pd
         from .artifacts import stage_output
