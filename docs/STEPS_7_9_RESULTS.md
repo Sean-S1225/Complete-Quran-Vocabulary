@@ -92,3 +92,55 @@ remain historical executable implementations until the later CLI cutover; do not
 mix old root-level tables with corrected candidate artifacts. Manual-review
 migration/resumption remains step 13, with source grants/revocation/off-device
 backup still open as recorded previously.
+
+## Verified corrected run
+
+Completed CLI run (no acceptance ledger supplied):
+
+```bash
+PYTHONPATH="$PWD/src" CompleteQuranVocabulary/bin/python -m quran_vocab.cli finalize --input-dir "$PWD" --evidence-dir "$PWD/builds/step06-corrected/result" --output-dir "$PWD/builds/new-finalize-output"
+```
+
+Final committed-source output: ignored `builds/step789-committed/result/` (runtime code commit `b9e5326`). The earlier `builds/step789-finalized/result/` is retained as comparison evidence. The manifest
+tracks upstream/source/code/output hashes. Verification is persisted alongside it
+as `verification.json`; run `tools/verify_finalize.py ROOT EVIDENCE_DIR RESULT_DIR`
+against trusted local artifacts to repeat those checks without recomputing lexical
+retrieval/finalization. Finalization does not modify its upstream tables.
+
+| Verified check | Result |
+|---|---:|
+| Review candidates | 4,843 |
+| Raw all-tier occurrence evidence retained | 75,975 |
+| Orthographic context coordinates | 77,429 |
+| Exact reconstructed source windows | 10,515 |
+| No-stop / paired / sakt / rub / sajdah annotations retained | 68 / 12 / 7 / 199 / 15 |
+| New accepted dictionary identities | 0 |
+| Original reviewed records retained as unconfirmed evidence | 188 |
+| Nonempty healthy legacy-definition previews | 187 |
+| Rows with manual integrity/quarantine signals | 28 |
+| Candidates remaining NeedsReview | 4,843 |
+| Targeted tests | 54 PASS |
+
+The 28 flagged rows include overlapping signals; the field-signal counts are 25
+suspicious terminal repetitions, three malformed-Arabic fields, one reserved
+command and one Arabic-in-English signal. They are not 28 newly established
+linguistic errors. Original values remain retrievable; no letter deletion or
+manual approval migration occurred. The audit's previously confirmed defects
+remain the established ground truth for that historical sample.
+
+Every selected segment, highlighted orthographic word, raw gloss, context English,
+reference, planned audio coordinate and location-tag population was reconciled.
+HTML reconstructs exact source fragments after removing only the highlight span.
+This proves synchronization with the declared coordinate scheme, **not the spoken
+content of the unvalidated recording**. All contexts remain semantically unverified;
+source-span preservation does not establish independent syntactic completeness.
+
+SHA256 checks against the private pre-remediation snapshot confirm the old manual
+CSV, frozen tables, final lexicon, QF/QuranMorph and Tanzil inputs remain unchanged.
+Neither this run nor parity generated a new APKG or touched a user's collection.
+
+The final build followed optional-ledger hardening and canonical candidate-evidence
+ordering. Runtime code hashes match committed sources. The scalar candidate CSV
+and complete context-map pickle are byte-identical across the two executions;
+this comparison does not claim ZIP/APKG determinism. No new semantic or audio
+acceptance was introduced by that hardening.

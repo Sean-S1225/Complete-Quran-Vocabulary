@@ -36,7 +36,22 @@ PYTHONPATH="$PWD/src" CompleteQuranVocabulary/bin/python -m unittest discover -s
 Outputs are isolated under `result/`; an existing output directory is rejected.
 The corrected profile uses the adjudicated QAC snapshot, excludes bound pronouns,
 keeps explicit aliases/provenance, preserves English `None`, and uses validated
-Tanzil orthographic coordinates. Full 04 finalization/audio/Anki extraction remains
-step 7 onward. These candidate tables are not a validated deck. See
+Tanzil orthographic coordinates. Notebook 04 reference stages are now extracted, and corrected offline review
+finalization is available. Audio validation and safe Anki import/rebuild work remain
+steps 10–12. These candidate tables are not a validated deck. See
 [implementation evidence](docs/REMEDIATION_STEP_RESULTS.md) and
 [identity/migration policy](docs/IDENTITY_POLICY.md).
+
+## Offline review-candidate finalization
+
+```bash
+PYTHONPATH="$PWD/src" CompleteQuranVocabulary/bin/python -m quran_vocab.cli finalize --input-dir "$PWD" --evidence-dir "$PWD/builds/my-candidate/result" --output-dir "$PWD/builds/my-review-candidate"
+```
+
+This preserves source annotations and all word-level evidence, quarantines
+suspicious manual values without editing saved decisions, and requires explicit
+entry/sense/plural adjudication instead of automatic dictionary promotion. Without
+a supplied evidence-bound acceptance ledger, lexical fields remain unresolved or
+marked as unconfirmed legacy previews. All current 4,843 rows still require review.
+No audio is downloaded or package imported. Read [steps 7–9 evidence](docs/STEPS_7_9_RESULTS.md)
+and [lexical policy](docs/LEXICAL_POLICY.md) before using these artifacts.

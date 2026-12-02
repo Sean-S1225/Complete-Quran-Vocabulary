@@ -6,7 +6,7 @@ The safe sequence is: preserve decisions → settle identity and source alignmen
 
 ## Evidence and current state
 
-Implementation update (2026-11-28): locally actionable steps 1–6 are implemented on `remediation`; see `docs/REMEDIATION_STEP_RESULTS.md` and `AUDIT_PROGRESS.md` for exact evidence and open external prerequisites. Steps 4–6 produce isolated corrected corpus/evidence candidates, not a validated deck or migrated Anki collection. The original audit baseline and finding verdicts below remain historical evidence.
+Implementation update (2026-12-02): locally actionable steps 1–9 are implemented on `remediation`; see `docs/REMEDIATION_STEP_RESULTS.md`, `docs/STEPS_7_9_RESULTS.md` and `AUDIT_PROGRESS.md` for evidence and open external prerequisites. Outputs are isolated review candidates, not a validated deck or migrated Anki collection. No production dictionary acceptances were supplied: all 4,843 candidates remain review-required. The original audit baseline and finding verdicts below remain historical evidence.
 
 This plan consolidates `AUDIT_REPORT.md`, `CODEX_AUDIT_HANDOFF.md`, `AUDIT_PROGRESS.md`, and retained `audit_evidence/` scripts, logs and samples. Existing offline replay, sampling, network research and Anki experiments were reused; no expensive audit was repeated. Notebook cell references are the audit's **zero-based JSON cell indices**, not displayed execution numbers. `01`, `02`, `03`, `04` below mean `01_build_corpus.ipynb`, `02_frequency_analysis.ipynb`, `03_build_vocabulary.ipynb`, `04_build_Anki.ipynb` respectively.
 

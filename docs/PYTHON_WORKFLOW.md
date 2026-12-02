@@ -79,3 +79,28 @@ Raw source token strings and all discrepancies are retained separately.
 The corrected candidate is deliberately not copied over production frozen tables
 or handed to old 04 automatically. Those integration, linguistic and package
 corrections remain steps 7–12. Manual decisions and studied notes are preserved.
+
+## Steps 7–9 update — offline finalization and source display
+
+`finalize/legacy.py`, `context/legacy.py`, `media/legacy.py` and `anki/legacy.py`
+provide the parity-verified 04 reference boundaries. Their legacy selection and
+media defects are intentionally characterized; they are not production release
+commands. Media/session/model/package creation is explicit and lazy.
+
+`finalize/pipeline.py` consumes hash-verified step06 corrected artifacts and explicit
+local source paths; `finalize/corrected.py` combines `lexicon/selection.py` and
+`context/corrected.py` into an isolated review-candidate stage. `context/render.py`
+highlights exact source spans without rejoining source text. No network, CSV
+decision writer, package invocation or collection operation occurs. CLI examples
+and verified scope are in `STEPS_7_9_RESULTS.md`.
+
+Optional `--acceptances FILE` is an explicit evidence-bound ledger interface with
+policy_version and a decisions object keyed by Vocabulary ID. Each dictionary
+record binds the same Vocabulary ID, snapshot/content hashes, entry/citation,
+selected sense/form IDs, morphology signature, adjudicator and evidence references.
+There are no production records yet. A bare accepted=True or legacy Reviewed flag
+is insufficient; manual acceptance migration/UI remains step13.
+
+The thin-notebook cutover remains step12. Do not run legacy notebooks as an
+alternative corrected production build, and do not feed unverified review
+previews to a release package.
