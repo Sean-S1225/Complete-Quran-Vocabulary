@@ -24,3 +24,8 @@ builds/
 *.csv.history/
 *.csv.lock
 *.egg-info/
+# Versioned human review working stores/proposals (private, not source)
+review-data/
+*.review.json
+*.json.history/
+*.json.lock

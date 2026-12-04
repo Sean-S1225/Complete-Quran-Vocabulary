@@ -9,7 +9,7 @@ from .media.pipeline import run_media
 from .anki.package import run_package
 
 
-def build(root,output,cache_dir,*,evidence=None,finalized=None,listening=None,resume=False):
+def build(root,output,cache_dir,*,evidence=None,finalized=None,listening=None,reviews=None,resume=False):
     root,output,cache_dir=map(lambda p:Path(p).resolve(),[root,output,cache_dir])
     for source in [evidence,finalized]:
         if source is not None:
@@ -20,7 +20,10 @@ def build(root,output,cache_dir,*,evidence=None,finalized=None,listening=None,re
             'finalized':str(Path(finalized).resolve()) if finalized else None,'listening':str(Path(listening).resolve()) if listening else None,
             'runtime':runtime_stamp(),'source_hashes':{name:digest(root/name) for name in ['quranic-corpus-morphology-0.4.txt','QF_Database.csv','quran-morph.csv',
                 'kaikki.org-dictionary-Arabic.jsonl','quran-uthmani.txt','manual_lexeme_review.csv']}}
+    config['reviews']=str(Path(reviews).resolve()) if reviews else None
+    if reviews:config['review_store_hash']=digest(reviews)
     if listening:config['listening_hash']=digest(listening)
+    if reviews and finalized:raise ValueError('Reviewed build must recompute finalization; do not reuse finalized input')
     if output.exists() and not resume:raise FileExistsError('Existing build requires explicit --resume')
     if not output.exists():output.mkdir(parents=True)
     lock=output/'.build.lock'
@@ -47,7 +50,7 @@ def build(root,output,cache_dir,*,evidence=None,finalized=None,listening=None,re
         ep=Path(evidence).resolve() if evidence else output/'evidence/result'
         ep=execute('evidence',ep,'corrected-v1',lambda:run_cached(root,output/'evidence',corrected=True))
         fp=Path(finalized).resolve() if finalized else output/'finalized/result'
-        fp=execute('finalized',fp,'review-candidates-v1',lambda:run_finalize(root,ep,output/'finalized'))
+        fp=execute('finalized',fp,'review-candidates-v1',lambda:run_finalize(root,ep,output/'finalized',review_path=reviews))
         mp=execute('media',output/'media/result','realized-v1',lambda:run_media(root,ep,fp,output/'media',cache_dir,listening_ledger=listening))
         pp=execute('package',output/'package/result','package-v1',lambda:run_package(fp,mp,output/'package',experimental=True))
         # Validate dependency links even on a resumed/reused stage.
@@ -57,6 +60,7 @@ def build(root,output,cache_dir,*,evidence=None,finalized=None,listening=None,re
             for name,fingerprint in manifest.get('source_hashes',{}).items():
                 if name in config['source_hashes'] and config['source_hashes'][name]!=fingerprint:raise ValueError('Reused stage is stale against current sources/reviews')
         if runtime_stamp()!=config['runtime'] or any(digest(root/name)!=value for name,value in config['source_hashes'].items()):raise ValueError('Build source/runtime changed')
+        if reviews and digest(reviews)!=config['review_store_hash']:raise ValueError('Review store changed during build')
         state['status']='complete-experimental';save()
         write_json(output/'complete.json',{'status':'complete-experimental','release_ready':False})
         return {'status':state['status'],'package':str(pp/'review-candidate.apkg'),'notes':pm['notes'],'release_ready':False}

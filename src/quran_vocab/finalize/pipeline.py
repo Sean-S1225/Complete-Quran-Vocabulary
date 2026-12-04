@@ -29,7 +29,7 @@ def load_acceptance_ledger(path):
     return decisions,hashlib.sha256(content).hexdigest()
 
 
-def run_finalize(input_dir,evidence_dir,output_dir,*,acceptance_path=None):
+def run_finalize(input_dir,evidence_dir,output_dir,*,acceptance_path=None,review_path=None):
     root,evidence,output=map(lambda path:Path(path).resolve(),[input_dir,evidence_dir,output_dir])
     manifest_path=evidence/'manifest.json'
     manifest=json.loads(manifest_path.read_text())
@@ -51,6 +51,11 @@ def run_finalize(input_dir,evidence_dir,output_dir,*,acceptance_path=None):
     if acceptance_path is not None:
         acceptance_path=Path(acceptance_path).resolve();protected.append(acceptance_path)
         accepted,hashes['acceptance_ledger']=load_acceptance_ledger(acceptance_path)
+    review_store=None
+    if review_path is not None:
+        from ..review.decisions import load_store
+        review_path=Path(review_path).resolve();protected.append(review_path)
+        review_store,hashes['field_review_store']=load_store(review_path)
     # Hash-verified local pickle is intentional trusted-code input, not an arbitrary interchange format.
     vocabulary=pd.read_pickle(evidence/'vocabulary_frozen.pkl')
     occurrences=pd.read_pickle(evidence/'vocabulary_occurrences_frozen.pkl')
@@ -61,7 +66,7 @@ def run_finalize(input_dir,evidence_dir,output_dir,*,acceptance_path=None):
     with stage_output(output,protected) as directory:
         index=retrieve_citations(vocabulary,root/'kaikki.org-dictionary-Arabic.jsonl',snapshot)
         work,final,enriched,context=finalize_corrected(vocabulary,occurrences,manual,qm,qf,root/'quran-uthmani.txt',
-                                      citation_index=index,snapshot_hash=snapshot,accepted_records=accepted)
+                                      citation_index=index,snapshot_hash=snapshot,accepted_records=accepted,review_store=review_store)
         final.to_pickle(directory/'review_candidates.pkl')
         context.to_pickle(directory/'context_map.pkl')
         # Human-readable scalars only; nested evidence remains in the hash-tracked pickle.
@@ -78,6 +83,7 @@ def run_finalize(input_dir,evidence_dir,output_dir,*,acceptance_path=None):
             'requires_review_count':int(final['Auto QA Flag'].sum()),'release_ready':False,
             'audio_availability_checked':False,'context_semantics_certified':False}
         if any(digest(path)!=hashes[path.name] for path in sources):raise ValueError('Source changed during finalize')
+        if review_path is not None and digest(review_path)!=hashes['field_review_store']:raise ValueError('Review store changed during finalize')
         if acceptance_path is not None and digest(acceptance_path)!=hashes['acceptance_ledger']:raise ValueError('Acceptance ledger changed')
         if {str(p.relative_to(code_root)):digest(p) for p in code_root.rglob('*.py')}!=code:raise ValueError('Implementation changed during finalize')
         summary['output_hashes']={path.name:digest(path) for path in directory.iterdir() if path.is_file()}

@@ -18,6 +18,14 @@ def main(argv=None):
     finalize.add_argument('--evidence-dir',type=Path,required=True)
     finalize.add_argument('--output-dir',type=Path,required=True)
     finalize.add_argument('--acceptances',type=Path,help='Optional evidence-bound adjudication ledger; never inferred from legacy Reviewed')
+    finalize.add_argument('--reviews',type=Path,help='Explicit v2 field-review store; never writes decisions')
+    review=commands.add_parser('review').add_subparsers(dest='review_command',required=True)
+    prepare=review.add_parser('prepare')
+    for name in ['finalized-dir','evidence-dir','legacy-csv','output-dir']:prepare.add_argument('--'+name,type=Path,required=True)
+    prepare.add_argument('--previous-store',type=Path)
+    record=review.add_parser('record')
+    for name in ['store','finalized-dir','proposal']:record.add_argument('--'+name,type=Path,required=True)
+    record.add_argument('--expected-revision',required=True)
     media=commands.add_parser('media',help='Offline cache realization; unlistened audio omitted')
     for name in ['input-dir','evidence-dir','finalized-dir','output-dir','cache-dir']:
         media.add_argument('--'+name,type=Path,required=True)
@@ -34,6 +42,7 @@ def main(argv=None):
     build_command.add_argument('--evidence-dir',type=Path)
     build_command.add_argument('--finalized-dir',type=Path)
     build_command.add_argument('--listening-ledger',type=Path)
+    build_command.add_argument('--reviews',type=Path)
     build_command.add_argument('--resume',action='store_true')
     build_command.add_argument('--experimental',action='store_true',required=True)
     snapshot=commands.add_parser('snapshot-collection',help='Read-only explicit collection snapshot; close Anki first')
@@ -50,6 +59,12 @@ def main(argv=None):
     args=parser.parse_args(argv)
     if args.command=='stages':
         print(json.dumps({'schema_version':SCHEMA_VERSION,'stages':{name:vars(stage) for name,stage in STAGES.items()}},indent=2))
+    elif args.command=='review':
+        from .review.pipeline import prepare,record
+        if args.review_command=='prepare':
+            result=prepare(args.finalized_dir,args.evidence_dir,args.legacy_csv,args.output_dir,args.previous_store)
+        else:result=record(args.store,args.finalized_dir,args.proposal,args.expected_revision)
+        print(json.dumps(result,indent=2))
     elif args.command in {'snapshot-collection','plan-update'}:
         from .anki.updates import snapshot_collection,plan_update
         from .artifacts import stage_output
@@ -80,10 +95,10 @@ def main(argv=None):
     elif args.command=='build':
         from .workflow import build
         print(json.dumps(build(args.input_dir,args.output_dir,args.cache_dir,evidence=args.evidence_dir,finalized=args.finalized_dir,
-            listening=args.listening_ledger,resume=args.resume),indent=2))
+            listening=args.listening_ledger,reviews=args.reviews,resume=args.resume),indent=2))
     elif args.command=='finalize':
         from .finalize.pipeline import run_finalize
-        print(json.dumps(run_finalize(args.input_dir,args.evidence_dir,args.output_dir,acceptance_path=args.acceptances),indent=2))
+        print(json.dumps(run_finalize(args.input_dir,args.evidence_dir,args.output_dir,acceptance_path=args.acceptances,review_path=args.reviews),indent=2))
     elif args.command=='report':
         import pandas as pd
         from .artifacts import stage_output

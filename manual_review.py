@@ -330,4 +330,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit("Legacy review writer retired. Use quran-vocab review prepare / review record; see docs/REVIEW_WORKFLOW.md. Historical code is retained for reference only.")

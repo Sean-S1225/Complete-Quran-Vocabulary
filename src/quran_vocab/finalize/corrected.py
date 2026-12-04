@@ -15,7 +15,7 @@ EXTRA_FIELDS=['Legacy Reviewed','Lexical Field Status','Accepted Entry ID','Acce
 
 
 def finalize_corrected(vocabulary,occurrences,manual,quranmorph,qf,tanzil_path,
-                       *,citation_index,snapshot_hash,accepted_records=None):
+                       *,citation_index,snapshot_hash,accepted_records=None,review_store=None):
     qm=quranmorph.rename(columns={'surah_number':'Surah','verse_number':'Ayah','word_position':'Word'})
     validate_coordinates(qm,WORD_KEY,'finalize QuranMorph')
     if qm.word.isna().any() or qm.word.astype(str).str.strip().eq('').any():raise ValueError('Missing orthographic token')
@@ -23,6 +23,9 @@ def finalize_corrected(vocabulary,occurrences,manual,quranmorph,qf,tanzil_path,
     vocabulary,enriched,legacy_manual=prepare_inputs_legacy(vocabulary,occurrences,manual,quranmorph)
     enriched,context=build_context(enriched,quranmorph,qf,Path(tanzil_path))
     work=resolve_lexical_fields(vocabulary,legacy_manual,enriched,citation_index,snapshot_hash,accepted_records)
+    if review_store is not None:
+        from ..review.decisions import apply_decisions
+        work=apply_decisions(work,review_store)
     work=select_examples_legacy(work,enriched,vocalized_key=vocalized_compare_key)
     selected=work[['Example Surah','Example Ayah','Example Word','Example Segment']].rename(
         columns={'Example Surah':'Surah','Example Ayah':'Ayah','Example Word':'Word','Example Segment':'Segment'})

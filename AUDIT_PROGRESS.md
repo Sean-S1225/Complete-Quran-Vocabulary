@@ -4,8 +4,8 @@ Updated 2026-12-03 (America/New_York). Branch: `remediation`.
 
 ## Current state
 
-- Original audit complete. Locally actionable engineering steps1–12 implemented; **STOP before step13**, as explicitly requested. External acceptance gates remain open. Read docs/STEPS_10_12_RESULTS.md before continuing.
-- Tested core commit98f37de pushed; CLI/notebook cutover commitf8bdd13; final evidence/docs commit pending at this checkpoint. Inspect Git/upstream to determine final commit/push status.
+- Original audit complete. Locally actionable engineering steps1–12 implemented; User now authorized continuing steps13–15 and a final project-state report; implementation in progress. External acceptance gates remain open. Read docs/STEPS_10_12_RESULTS.md before continuing.
+- Tested core commit98f37de pushed; CLI/notebook cutover commitf8bdd13; task12 closed at4086955 and pushed. Inspect Git/upstream to determine final commit/push status.
 - **77 tests PASS** in original and fresh isolated pinned lean environment; pip check PASS. Full offline4,843-note experimental package built, validated and resumed without replaying upstream audit. Actual Anki26.9.4 full import twice PASS (expected NFC normalization); initial ranks1–5. No user collection touched.
 - All4,843 candidates remain NeedsReview, zero accepted dictionary entries;188 legacy reviewed records preserved, no decision migration. Package contains **no uncertified audio** and is not a validated learning deck or public release.
 
@@ -76,3 +76,10 @@ Updated 2026-12-03 (America/New_York). Branch: `remediation`.
 1. STOP: user requested finishing12 only. Inspect status/upstream before any later work; do not repeat completed audits/builds without a concrete gap.
 2. On a new instruction, step13: fingerprinted conflict-safe QA/review workflow, planned decision migration and targeted confirmation of188 legacy rows. No automatic approvals/history inheritance. All4,843 candidates presently NeedsReview.
 3. Human listening/mapping and expert semantic acceptance, source storage/redistribution grants/notices, credential rotation/exposure disposition, off-device backup, full acquisition environment and actual mobile/accessibility acceptance remain UNVERIFIED. Technical test success does not close these gates.
+
+## Steps13–15 in progress — 2026-12-03
+
+- User authorized13–15, coherent commits, and PROJECT_STATE_REPORT.md explaining readiness/next steps. No human confirmations, permissions or listening evidence supplied. Software must not invent those.
+- Step13 implementation: review/decisions.py + review/pipeline.py implement v2 field decisions, inherit/replace/suppress, field/evidence expiry, unconditional integrity, explicit attributed proposals, locked CAS and immutable previous-byte history. Lossless278-row legacy archive and ID mapping; no legacy Boolean promotion. CLI review prepare/record; finalize/build --reviews reruns occurrence selection before new media/package. Legacy CSV writers retired at entry points; docs/REVIEW_WORKFLOW.md.
+- builds/step13-review/result/: all278 rows preserved,188 legacy confirmations pending,90 old pending;4,843 current IDs and28 quarantine-signal rows,0 human confirmations/acceptances. Complete-card review/public release false. Identity summary derived from hash-bound identity_occurrences.csv; historical identity_migration_verified.csv is a diagnostic, not manifest-bound. Initial required-hash attempt failed safely; no evidence changed.
+-81 tests PASS after integrity refinements (3.769s), git diff --check PASS. Next: finish step13 tested commit/push; add readiness/rights/notices inventory and testable gates; one versioned no-acceptance build to prove stable outputs, real Anki import, final report/docs and commits. Full human step13 confirmation and step15 public release remain blocked on external evidence.
