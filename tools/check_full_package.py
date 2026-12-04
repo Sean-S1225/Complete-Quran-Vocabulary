@@ -1,6 +1,7 @@
 """Actual Anki full-package import/queue/render smoke in a new disposable directory."""
 import argparse,html,json,sys,unicodedata
 from pathlib import Path
+import hashlib
 sys.path.insert(0,'/Applications/Anki.app/Contents/Resources/app_packages')
 from anki.collection import Collection
 from anki import import_export_pb2 as ie
@@ -36,7 +37,7 @@ def run(package_dir,output):
             page='<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>'+css+'</style></head><body class="card">'+body+'</body></html>'
             (output/f'preview-{i}.html').write_text(page)
         assert c.db.scalar('pragma integrity_check')=='ok'
-        report={'verdict':'PASS','backend':'Anki26.9.4','notes':manifest['notes'],'repeat_imports':2,
+        report={'package_manifest_sha256':hashlib.sha256((package_dir/'manifest.json').read_bytes()).hexdigest(),'verdict':'PASS','backend':'Anki26.9.4','notes':manifest['notes'],'repeat_imports':2,
                 'fields_tags_guids':'PASS (Anki NFC normalization)' ,'initial_queue_ranks':ranks,'preview_html_count':3,
                 'production_collection_touched':False,'mobile_client_certified':False}
         (output/'verification.json').write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))

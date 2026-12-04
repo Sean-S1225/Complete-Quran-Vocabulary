@@ -35,6 +35,11 @@ def main(argv=None):
     for name in ['finalized-dir','media-dir','output-dir']:package.add_argument('--'+name,type=Path,required=True)
     package.add_argument('--experimental',action='store_true')
     package.add_argument('--subset',type=int)
+    package.add_argument('--input-dir',type=Path,help='Explicit source root for exact source-local notices')
+    readiness_command=commands.add_parser('readiness',help='Report blocked gates; never publishes or certifies content')
+    for name in ['finalized-dir','media-dir','package-dir','output-dir']:readiness_command.add_argument('--'+name,type=Path,required=True)
+    readiness_command.add_argument('--rights-ledger',type=Path)
+    readiness_command.add_argument('--import-evidence',type=Path)
     validate=commands.add_parser('validate')
     validate.add_argument('--stage-dir',type=Path,required=True)
     build_command=commands.add_parser('build',help='Offline experimental pipeline; no decision writes/network')
@@ -78,13 +83,16 @@ def main(argv=None):
         with stage_output(args.output_dir,protected) as work:
             write_json(work/name,value);write_json(work/'manifest.json',{'profile':args.command,'output_hashes':{name:digest(work/name)},'apply_supported':False})
         print(json.dumps({'status':'plan/snapshot saved; no collection mutation','output':str(args.output_dir)}))
+    elif args.command=='readiness':
+        from .distribution import readiness
+        print(json.dumps(readiness(args.finalized_dir,args.media_dir,args.package_dir,args.output_dir,rights_path=args.rights_ledger,import_evidence=args.import_evidence),indent=2))
     elif args.command=='media':
         from .media.pipeline import run_media
         print(json.dumps(run_media(args.input_dir,args.evidence_dir,args.finalized_dir,args.output_dir,args.cache_dir,
             listening_ledger=args.listening_ledger,audio_required=args.audio_required),indent=2))
     elif args.command=='package':
         from .anki.package import run_package
-        print(json.dumps(run_package(args.finalized_dir,args.media_dir,args.output_dir,experimental=args.experimental,subset=args.subset),indent=2))
+        print(json.dumps(run_package(args.finalized_dir,args.media_dir,args.output_dir,experimental=args.experimental,subset=args.subset,source_root=args.input_dir),indent=2))
     elif args.command=='validate':
         from .manifests import load_stage
         manifest,fingerprint=load_stage(args.stage_dir)

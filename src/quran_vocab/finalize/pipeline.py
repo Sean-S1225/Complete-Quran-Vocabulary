@@ -73,7 +73,7 @@ def run_finalize(input_dir,evidence_dir,output_dir,*,acceptance_path=None,review
         scalar=[column for column in final if not any(isinstance(value,(dict,list,tuple,set)) for value in final[column])]
         final[scalar].reset_index().to_csv(directory/'review_candidates.csv',index=False,encoding='utf-8-sig')
         summary={'schema_version':1,'profile':'review-candidates-v1','policy_version':POLICY_VERSION,
-            'source_hashes':hashes,'upstream_manifest_sha256':digest(manifest_path),'code_hashes':code,
+            'source_hashes':{**manifest['source_hashes'],**hashes},'upstream_manifest_sha256':digest(manifest_path),'code_hashes':code,
             'packages':{name:version(name) for name in ['pandas','numpy']},
             'lexemes':len(final),'contexts':len(context),'included_segments':len(enriched),
             'accepted_entry_count':int(final['Accepted Entry ID'].ne('').sum()),

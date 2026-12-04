@@ -36,7 +36,7 @@ def fields_for(vocabulary_id,row,realized):
         anki_text(row['Definition Source']),str(bool(row['Auto QA Flag']))]
 
 
-def run_package(finalized,media,output,*,experimental=False,subset=None):
+def run_package(finalized,media,output,*,experimental=False,subset=None,source_root=None):
     import genanki
     finalized,media,output=map(lambda p:Path(p).resolve(),[finalized,media,output])
     stamp=runtime_stamp()
@@ -50,9 +50,13 @@ def run_package(finalized,media,output,*,experimental=False,subset=None):
     if subset is not None:
         if subset<1:raise ValueError('Subset must be positive')
         final=final.sort_values('Frequency Rank').head(subset)
-    with stage_output(output,[*list(finalized.iterdir()),*list(media.iterdir())]) as work:
+    from ..distribution import source_notices
+    notice_inventory,notice_html=source_notices(source_root,fm.get('source_hashes',{}))
+    with stage_output(output,[*list(finalized.iterdir()),*list(media.iterdir())]+([Path(source_root)/record['input_name'] for record in notice_inventory['sources'] if 'input_name' in record] if source_root else [])) as work:
         model=make_model(experimental=True);deck=genanki.Deck(DECK_ID,DECK_NAME)
-        deck.description='Experimental review candidate; not a validated learning deck. Source rights/attribution clearance unresolved. See package-manifest.json and repository audit.'
+        deck.description='Experimental review candidate; not a validated learning deck. '+notice_html
+        write_json(work/'source-inventory.json',notice_inventory)
+        (work/'source-notices.html').write_text(notice_html,encoding='utf-8')
         media_files=[];expected=[];media_hashes={}
         for key,row in final.sort_values('Frequency Rank').iterrows():
             realized=notes[key]
@@ -74,12 +78,13 @@ def run_package(finalized,media,output,*,experimental=False,subset=None):
         package=genanki.Package(deck);package.media_files=sorted(set(media_files))
         target=work/'review-candidate.apkg';package.write_to_file(str(target))
         if load_stage(finalized,'review-candidates-v1')[1]!=fh or load_stage(media,'realized-v1')[1]!=mh:raise ValueError('Parent stage changed during package export')
+        if source_root and source_notices(source_root,fm.get('source_hashes',{}))[0]!=notice_inventory:raise ValueError('Notice sources changed during packaging')
         if runtime_stamp()!=stamp:raise ValueError('Runtime changed during packaging')
         manifest={'runtime':stamp,'schema_version':1,'profile':'package-v1','finalize_manifest_sha256':fh,'media_manifest_sha256':mh,
             'model_id':MODEL_ID,'deck_id':DECK_ID,'guid_namespace':GUID_NAMESPACE,'field_order':MODEL_FIELDS,
             'notes':len(expected),'scope':'full' if subset is None else f'subset:{subset}',
-            'experimental':True,'release_ready':False,'media_hashes':media_hashes,
-            'semantic_notes':expected,'output_hashes':{'review-candidate.apkg':digest(target)}}
+            'experimental':True,'release_ready':False,'source_clearance':'UNVERIFIED','source_notices_in_deck_description':True,'media_hashes':media_hashes,
+            'semantic_notes':expected,'output_hashes':{name:digest(work/name) for name in ['review-candidate.apkg','source-inventory.json','source-notices.html']}}
         verify_package(target,manifest)
         write_json(work/'manifest.json',manifest)
     return {key:value for key,value in manifest.items() if key!='semantic_notes'}

@@ -52,7 +52,7 @@ def build(root,output,cache_dir,*,evidence=None,finalized=None,listening=None,re
         fp=Path(finalized).resolve() if finalized else output/'finalized/result'
         fp=execute('finalized',fp,'review-candidates-v1',lambda:run_finalize(root,ep,output/'finalized',review_path=reviews))
         mp=execute('media',output/'media/result','realized-v1',lambda:run_media(root,ep,fp,output/'media',cache_dir,listening_ledger=listening))
-        pp=execute('package',output/'package/result','package-v1',lambda:run_package(fp,mp,output/'package',experimental=True))
+        pp=execute('package',output/'package/result','package-v1',lambda:run_package(fp,mp,output/'package',experimental=True,source_root=root))
         # Validate dependency links even on a resumed/reused stage.
         fm,fh=load_stage(fp);em,eh=load_stage(ep);mm,mh=load_stage(mp);pm,ph=load_stage(pp)
         if fm['upstream_manifest_sha256']!=eh or mm['finalize_manifest_sha256']!=fh or pm['media_manifest_sha256']!=mh:raise ValueError('Build chain mismatch')
