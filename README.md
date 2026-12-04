@@ -37,8 +37,11 @@ Outputs are isolated under `result/`; an existing output directory is rejected.
 The corrected profile uses the adjudicated QAC snapshot, excludes bound pronouns,
 keeps explicit aliases/provenance, preserves English `None`, and uses validated
 Tanzil orthographic coordinates. Notebook 04 reference stages are now extracted, and corrected offline review
-finalization is available. Audio validation and safe Anki import/rebuild work remain
-steps 10–12. These candidate tables are not a validated deck. See
+finalization is available. Steps10–12 now provide validated offline media staging, safe-update planning and
+an experimental CLI package build. The four notebooks are read-only artifact
+clients. All4,843 candidates still need review; the test package omits uncertified
+audio. See [steps10–12 evidence and usage](docs/STEPS_10_12_RESULTS.md).
+These candidate tables are not a validated deck. See
 [implementation evidence](docs/REMEDIATION_STEP_RESULTS.md) and
 [identity/migration policy](docs/IDENTITY_POLICY.md).
 

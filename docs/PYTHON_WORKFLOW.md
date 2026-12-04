@@ -104,3 +104,12 @@ is insufficient; manual acceptance migration/UI remains step13.
 The thin-notebook cutover remains step12. Do not run legacy notebooks as an
 alternative corrected production build, and do not feed unverified review
 previews to a release package.
+
+## Steps10–12 cutover completed
+
+The four active notebooks are read-only clients. Use the installed `quran-vocab`
+CLI for explicit offline builds and validation. Legacy adapters are characterization
+references only. See [results and commands](STEPS_10_12_RESULTS.md) for the pinned
+lean environment, resumability, package safeguards and still-open acceptance gates.
+Step13 decision migration has not started. Earlier future-tense statements above
+describe historical stage boundaries, not the current execution entry point.

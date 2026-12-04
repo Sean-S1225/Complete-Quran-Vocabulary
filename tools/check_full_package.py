@@ -1,5 +1,5 @@
 """Actual Anki full-package import/queue/render smoke in a new disposable directory."""
-import argparse,html,json,sys
+import argparse,html,json,sys,unicodedata
 from pathlib import Path
 sys.path.insert(0,'/Applications/Anki.app/Contents/Resources/app_packages')
 from anki.collection import Collection
@@ -18,7 +18,8 @@ def run(package_dir,output):
             assert c.db.scalar('select count(*) from cards')==manifest['notes']
         expected={note['guid']:note for note in manifest['semantic_notes']}
         for nid,guid,fields,tags in c.db.all('select id,guid,flds,tags from notes'):
-            assert fields.split('\x1f')==expected[guid]['fields']
+            # Anki canonicalizes field text to NFC during import. Preserve all other content.
+            assert fields.split('\x1f')==[unicodedata.normalize('NFC', value) for value in expected[guid]['fields']]
             assert set(tags.split())==set(expected[guid]['tags'])
         c.decks.select(c.db.scalar('select did from cards limit 1'))
         queue=c.sched.get_queued_cards(fetch_limit=5)
@@ -36,7 +37,7 @@ def run(package_dir,output):
             (output/f'preview-{i}.html').write_text(page)
         assert c.db.scalar('pragma integrity_check')=='ok'
         report={'verdict':'PASS','backend':'Anki26.9.4','notes':manifest['notes'],'repeat_imports':2,
-                'fields_tags_guids':'PASS','initial_queue_ranks':ranks,'preview_html_count':3,
+                'fields_tags_guids':'PASS (Anki NFC normalization)' ,'initial_queue_ranks':ranks,'preview_html_count':3,
                 'production_collection_touched':False,'mobile_client_certified':False}
         (output/'verification.json').write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
     finally:c.close()

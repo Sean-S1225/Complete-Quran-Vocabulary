@@ -542,3 +542,13 @@ Tests below are specifications, not claims that fixes or tests have been impleme
 - `additional_checks.py/.log`, package-note CSVs, `source_manifest.json`, `final_verification.txt`: baseline fields/media/environment and original production-file preservation. Keep audit manifests historical after GitHub sanitation.
 
 No production notebook, dataset, review decision or package was changed while preparing this plan. The next authorized implementation should begin at Phase 0, not with bulk regeneration or individual card patching.
+
+## Implementation status — 2026-12-03
+
+Steps1–12 have completed their locally actionable engineering work; stop before
+step13 per user instruction. [Steps10–12 results](docs/STEPS_10_12_RESULTS.md)
+record77 tests, a clean lean install,4,843-note offline experimental build, real
+Anki imports and limited render smoke. This does not close human listening,
+semantic, mobile/accessibility, full acquisition or licensing gates. R18 is passed
+only for the recorded engineering scope, not comprehensive release acceptance.
+Do not resume blanket approvals or infer readiness from package generation.
