@@ -13,10 +13,14 @@ from ..media.validated import validate_audio
 def make_model(*,experimental=True):
     model=make_anki_model()
     warning='<div class="status" role="note">Experimental review candidate — lexical/context/audio acceptance may be unresolved.</div>' if experimental else ''
-    model.templates[0]['qfmt']=warning+model.templates[0]['qfmt']
+    model.templates[0]['qfmt']=warning+'<div class="label">Citation preview</div>'+model.templates[0]['qfmt']
     model.templates[0]['afmt']=warning+model.templates[0]['afmt'].replace("Qur'an {{ExampleReference}}","Qur'an {{ExampleReference}}")
-    model.templates[0]['afmt']=model.templates[0]['afmt'].replace('{{Audio}}','<div class="label">Highlighted orthographic-word audio (not the citation headword)</div>{{Audio}}')
+    model.templates[0]['afmt']=model.templates[0]['afmt'].replace('{{Audio}}','{{#Audio}}<div class="label">Highlighted orthographic-word audio (not the citation headword)</div>{{Audio}}{{/Audio}}{{^Audio}}<div class="label">Word audio omitted: listening verification pending.</div>{{/Audio}}')
     model.templates[0]['afmt']=model.templates[0]['afmt'].replace('{{OccurrenceGloss}}','<div class="label">Rough word-by-word support</div>{{OccurrenceGloss}}')
+    model.templates[0]['afmt'] += '<div class="label">{{HeadwordSource}} · {{DefinitionSource}}</div>{{^Definition}}<div class="status">Lexical definition unresolved — review required.</div>{{/Definition}}'
+    for side in ['qfmt','afmt']:
+        for cls in ['headword arabic','plural arabic','occurrence-arabic arabic']:
+            model.templates[0][side]=model.templates[0][side].replace('class="'+cls+'"','lang="ar" class="'+cls+'"')
     model.css+='\n.arabic { overflow-wrap:anywhere; } .status { font-size:14px; padding:10px; border:1px solid currentColor; }\n.nightMode.card, .night_mode.card { color:#eee; background:#202124; } .nightMode .context-target { color:#ffb199; }\n'
     # Browser sort field is metadata; new-card order is assigned due and tested separately.
     model.sort_field_index=7

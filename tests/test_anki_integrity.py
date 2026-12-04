@@ -37,3 +37,14 @@ class AnkiIntegrity(unittest.TestCase):
         self.assertEqual(merged,local);self.assertIn('Audio',conflicts)
         tags=reconcile_tags(['Quran::Surah::001'],['Quran::Surah::001','Quran::MyStudy','Source::MyNote'],['Quran::Surah::002'])
         self.assertIn('Quran::MyStudy',tags);self.assertIn('Source::MyNote',tags);self.assertNotIn('Quran::Surah::001',tags)
+
+    def test_update_plan_never_applies_and_preserves_retired_notes(self):
+        from quran_vocab.anki.updates import plan_update
+        fields=['']*16;fields[0]='a';fields[1]='word';fields[3]='old'
+        previous={'field_order':MODEL_FIELDS,'semantic_notes':[{'guid':'g','fields':fields,'tags':['NeedsReview']}]}
+        incoming={'field_order':MODEL_FIELDS,'semantic_notes':[{'guid':'g','fields':fields,'tags':['NeedsReview']}]}
+        snapshot={'field_order':MODEL_FIELDS,'notes':[{'guid':'g','vocabulary_id':'a','fields':dict(zip(MODEL_FIELDS,fields)),'tags':['NeedsReview','Quran::MyStudy']},
+                  {'guid':'retired','vocabulary_id':'old','fields':dict(zip(MODEL_FIELDS,fields)),'tags':[]}]}
+        plan=plan_update(previous,incoming,snapshot)
+        self.assertFalse(plan['apply_supported']);self.assertIn('Quran::MyStudy',plan['records'][0]['proposed_tags'])
+        self.assertIn('retain',plan['records'][1]['action'])

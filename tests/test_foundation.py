@@ -47,14 +47,20 @@ class FoundationTests(unittest.TestCase):
             with self.assertRaises(FileExistsError):
                 with stage_output(root/'good'): pass
 
-    def test_notebook_queue_never_writes_decisions(self):
+    def test_notebook_clients_never_write_data_or_decisions(self):
         import ast
-        notebook = json.loads((ROOT/'03_build_vocabulary.ipynb').read_text())
-        tree = ast.parse(''.join(notebook['cells'][37]['source']))
-        writes = [n for n in ast.walk(tree) if isinstance(n,ast.Call) and isinstance(n.func,ast.Attribute) and n.func.attr=='to_csv']
-        self.assertFalse(any(n.args and isinstance(n.args[0], ast.Constant) and n.args[0].value=='manual_lexeme_review.csv' for n in writes))
-        proposal = next(n for n in writes if n.args and isinstance(n.args[0],ast.Constant) and n.args[0].value=='manual_lexeme_review.proposed.csv')
-        self.assertTrue(any(k.arg=='mode' and k.value.value=='x' for k in proposal.keywords))
+        for path in ROOT.glob('0[1-4]_*.ipynb'):
+            if 'copy' in path.name:continue
+            notebook=json.loads(path.read_text())
+            for cell in notebook['cells']:
+                if cell['cell_type']!='code':continue
+                self.assertEqual(cell.get('outputs'),[])
+                self.assertIsNone(cell.get('execution_count'))
+                tree=ast.parse(''.join(cell['source']))
+                self.assertFalse(any(isinstance(n,(ast.FunctionDef,ast.ClassDef)) for n in ast.walk(tree)))
+                forbidden={'to_csv','to_pickle','to_parquet','write_text','write_bytes','open','exec','eval'}
+                self.assertFalse(any(isinstance(n,ast.Call) and ((isinstance(n.func,ast.Attribute) and n.func.attr in forbidden) or
+                    (isinstance(n.func,ast.Name) and n.func.id in forbidden)) for n in ast.walk(tree)))
 
     def test_cli_import_has_no_cwd_outputs(self):
         with tempfile.TemporaryDirectory() as directory:
