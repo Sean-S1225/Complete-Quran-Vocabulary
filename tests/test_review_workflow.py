@@ -48,6 +48,8 @@ class ReviewWorkflow(unittest.TestCase):
         self.assertEqual(apply_decisions(frame,store).loc['a','Lexical Field Status']['plural'],'accepted_absent')
         for field in ['headword','definition']:
             with self.assertRaises(ValueError):record_proposal(store,frame,proposal(row,field,'suppress',''))
+        no_plural=frame.copy();no_plural.at['a','Plural']=''
+        with self.assertRaises(ValueError):record_proposal(store,no_plural,proposal(no_plural.loc['a'],'plural','inherit',''))
         store=record_proposal(store,frame,proposal(row,'headword','inherit',''))
         altered=row.copy();altered['Headword']='قِتَاب'
         self.assertEqual(decision_state(store,'a',altered,'headword'),'stale_evidence')
@@ -75,6 +77,10 @@ class ReviewWorkflow(unittest.TestCase):
         frame,store=fixture()
         with tempfile.TemporaryDirectory() as directory:
             path=Path(directory)/'working.json';write_json(path,store);original=path.read_bytes();_,rev=load_store(path)
+            from unittest.mock import patch
+            with patch.object(Path,'read_bytes',return_value=original) as reader:
+                loaded,loaded_revision=load_store(path)
+                self.assertEqual(loaded_revision,rev);self.assertEqual(loaded,store);reader.assert_called_once()
             updated=record_proposal(store,frame,proposal(frame.loc['a']))
             newrev=save_store(path,updated,rev)
             self.assertNotEqual(newrev,rev)
@@ -86,7 +92,43 @@ class ReviewWorkflow(unittest.TestCase):
             lock=path.with_name(path.name+'.lock');lock.touch()
             with self.assertRaises(FileExistsError):save_store(path,updated,newrev)
             lock.unlink();self.assertEqual(load_store(path)[1],newrev)
+            (path.with_name(path.name+'.history')/(newrev+'.json')).write_text('interrupted backup')
+            with self.assertRaises(ValueError):save_store(path,updated,newrev)
+            self.assertEqual(load_store(path)[1],newrev)
             dup=Path(directory)/'duplicate.json';dup.write_text('{"records":1,"records":2}')
             with self.assertRaises(ValueError):strict_json(dup)
+
+    def test_queue_confirms_only_current_three_field_reviews_and_keeps_retired_rows(self):
+        import csv
+        from quran_vocab.review.pipeline import prepare
+        from quran_vocab.pipeline import digest
+        frame,fixture_store=fixture()
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);final=root/'final';evidence=root/'evidence';final.mkdir();evidence.mkdir()
+            legacy=root/'legacy.csv'
+            fields=list(fixture_store['legacy_archive']['a'])
+            with legacy.open('w',newline='',encoding='utf-8-sig') as stream:
+                writer=csv.DictWriter(stream,fieldnames=fields);writer.writeheader();writer.writerows(fixture_store['legacy_archive'].values())
+            pd.DataFrame([{'Old Vocabulary ID':'a','New Vocabulary ID':'a','Disposition':'retain'},
+                          {'Old Vocabulary ID':'old','New Vocabulary ID':'','Disposition':'exclude-bound'}]).to_csv(evidence/'identity_occurrences.csv',index=False)
+            write_json(evidence/'complete.json',{})
+            write_json(evidence/'manifest.json',{'profile':'corrected-v1','output_hashes':{'identity_occurrences.csv':digest(evidence/'identity_occurrences.csv')}})
+            def publish():
+                frame.to_pickle(final/'review_candidates.pkl');write_json(final/'complete.json',{})
+                write_json(final/'manifest.json',{'profile':'review-candidates-v1','upstream_manifest_sha256':digest(evidence/'manifest.json'),
+                    'source_hashes':{'manual_lexeme_review.csv':digest(legacy)},'output_hashes':{'review_candidates.pkl':digest(final/'review_candidates.pkl')}})
+            publish()
+            initial=prepare(final,evidence,legacy,root/'q1')
+            self.assertEqual(initial['legacy_confirmed'],0);self.assertEqual(initial['legacy_retired'],1)
+            store,_=load_store(root/'q1/result/review-store.json')
+            for field,mode,value in [('headword','inherit',''),('definition','replace','a book'),('plural','suppress','')]:
+                store=record_proposal(store,frame,proposal(frame.loc['a'],field,mode,value))
+            working=root/'working.review.json';write_json(working,store)
+            current=prepare(final,evidence,legacy,root/'q2',working)
+            self.assertEqual(current['legacy_confirmed'],1)
+            frame.at['a','Raw Word Gloss Evidence']=[{'word_gloss':'materially changed'}];publish()
+            stale=prepare(final,evidence,legacy,root/'q3',working)
+            self.assertEqual(stale['legacy_confirmed'],0)
+            self.assertEqual(stale['field_states']['definition'],{'stale_evidence':1})
 
 if __name__=='__main__':unittest.main()

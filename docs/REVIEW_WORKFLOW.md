@@ -3,7 +3,9 @@
 The `quran-vocab` CLI is authoritative. The root `manual_review.py` and
 `qa_review.py` entry points are retired; their historical CSV writers must not be
 used to bypass evidence expiry. The old CSV remains a protected, unchanged input.
-No new human confirmation was supplied during implementation.
+No new human confirmation was supplied during implementation. An unchanged
+one-to-one legacy identity is counted confirmed only after all three current
+field decisions pass; changed identities remain pending explicit adjudication.
 
 ## Prepare, inspect and preserve
 

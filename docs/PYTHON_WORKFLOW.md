@@ -113,3 +113,13 @@ references only. See [results and commands](STEPS_10_12_RESULTS.md) for the pinn
 lean environment, resumability, package safeguards and still-open acceptance gates.
 Step13 decision migration has not started. Earlier future-tense statements above
 describe historical stage boundaries, not the current execution entry point.
+
+## Steps13–15 review and distribution integration
+
+`review prepare`, `review record`, `finalize --reviews` and `build --reviews`
+provide versioned evidence-bound field decisions and lossless legacy staging.
+`readiness` checks exact artifact links and reports unresolved gates. Details:
+[review workflow](REVIEW_WORKFLOW.md), [distribution/readiness](DISTRIBUTION_READINESS.md)
+and the root PROJECT_STATE_REPORT.md. An explicit working store is separate from
+immutable queue artifacts; builds never write decisions. The public release path
+remains disabled. Earlier statements that step13 is not started are historical.

@@ -17,15 +17,19 @@ FIELDS = {'headword': ('Headword', 'Manual Headword'),
           'plural': ('Plural', 'Manual Plural'), 'definition': ('Definition', 'Manual Definition')}
 
 
-def strict_json(path):
+def parse_json(content):
     def unique(pairs):
         result = {}
         for key, value in pairs:
             if key in result: raise ValueError('Duplicate JSON key: '+key)
             result[key] = value
         return result
-    return json.loads(Path(path).read_text(encoding='utf-8-sig'), object_pairs_hook=unique,
+    return json.loads(content.decode('utf-8-sig'), object_pairs_hook=unique,
                       parse_constant=lambda value: (_ for _ in ()).throw(ValueError('Nonfinite JSON')))
+
+
+def strict_json(path):
+    return parse_json(Path(path).read_bytes())
 
 
 def fingerprint(vocabulary_id, row, field, mode):
@@ -148,7 +152,8 @@ def apply_decisions(final, store):
 
 def load_store(path):
     path = Path(path)
-    return validate_store(strict_json(path)), __import__('hashlib').sha256(path.read_bytes()).hexdigest()
+    content = path.read_bytes()
+    return validate_store(parse_json(content)), __import__('hashlib').sha256(content).hexdigest()
 
 
 def save_store(path, store, expected_revision):
@@ -166,6 +171,8 @@ def save_store(path, store, expected_revision):
             raise ValueError('Do not delete decisions; replace explicitly and retain history')
         history = path.with_name(path.name+'.history');history.mkdir(mode=0o700, exist_ok=True)
         backup = history/(actual+'.json')
+        if backup.exists() and __import__('hashlib').sha256(backup.read_bytes()).hexdigest() != actual:
+            raise ValueError('Corrupt review history; preserve current store and recover explicitly')
         if not backup.exists():
             with backup.open('xb') as stream: stream.write(path.read_bytes());stream.flush();os.fsync(stream.fileno())
             backup.chmod(0o600)

@@ -552,3 +552,21 @@ Anki imports and limited render smoke. This does not close human listening,
 semantic, mobile/accessibility, full acquisition or licensing gates. R18 is passed
 only for the recorded engineering scope, not comprehensive release acceptance.
 Do not resume blanket approvals or infer readiness from package generation.
+
+## Steps13–15 implementation assessment — 2026-12-03
+
+The user subsequently authorized13–15. Versioned field decisions, conflict-safe
+review persistence, lossless278-row staging, conservative expiry and review CLI
+are implemented.188 legacy human confirmations remain pending. The empty migrated
+acceptance store produced a new full4,843-note candidate with identical teaching
+fields/tags/GUIDs/ranks; no human corrections were fabricated. Source-local notices,
+source inventory, package-bound real Anki import evidence and fail-closed readiness
+report are implemented.84 tests PASS. See PROJECT_STATE_REPORT.md and
+AUDIT_PROGRESS.md for scope/evidence.
+
+This is engineering implementation, **not unconditional completion of the human
+and rights gates** in13–15. Step13 semantic/listening/source-viability prerequisites
+and actual confirmations, step14 application of real reviewed corrections, and
+step15 grants/compatibility/full release acceptance remain UNVERIFIED/blocked.
+No blanket human-review resume, trusted-study export or public release is approved.
+M01-F unrelated cleanup remains deferred; old CSV writer entry points are retired.

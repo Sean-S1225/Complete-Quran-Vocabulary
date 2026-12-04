@@ -47,11 +47,20 @@ def prepare(finalized, evidence, legacy, output, previous=None):
             'dictionary_candidates':row.get('Dictionary Candidate Evidence',[]),
             'occurrence_evidence':row.get('Raw Word Gloss Evidence',[]),
             'full_card_approval':False})
-    legacy_confirmation=[{'legacy_id':key,'targets':store['identity_map'][key]['targets'],
-        'disposition':store['identity_map'][key]['disposition'],'status':'human_confirmation_pending',
-        'record':store['legacy_archive'][key]} for key in sorted(reviewed_legacy_ids)]
+    by_id={record['vocabulary_id']:record for record in queue}
+    legacy_confirmation=[]
+    for key in sorted(reviewed_legacy_ids):
+        relation=store['identity_map'][key]
+        # Only an unchanged one-to-one identity with all three new field
+        # adjudications can confirm an old review. Merge/split cases stay pending.
+        confirmed=(not relation['requires_identity_review'] and relation['targets']==[key]
+            and all(state=='accepted' for state in by_id[key]['field_states'].values()))
+        legacy_confirmation.append({'legacy_id':key,'targets':relation['targets'],
+            'disposition':relation['disposition'],
+            'status':'confirmed_by_current_field_reviews' if confirmed else 'human_confirmation_pending',
+            'record':store['legacy_archive'][key]})
     summary={'schema_version':1,'scope':'lexical evidence collection only','legacy_rows_preserved':len(rows),
-        'legacy_reviewed_preserved':len(reviewed_legacy_ids),'legacy_confirmed':0,
+        'legacy_reviewed_preserved':len(reviewed_legacy_ids),'legacy_confirmed':sum(r['status']=='confirmed_by_current_field_reviews' for r in legacy_confirmation),
         'legacy_pending_rows':len(rows)-len(reviewed_legacy_ids),'current_candidates':len(final),
         'field_states':states,'quarantined_candidates':sum(bool(r['quarantine']) for r in queue),
         'legacy_retired':sum(not store['identity_map'][key]['targets'] for key in store['legacy_archive']),

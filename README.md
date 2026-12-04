@@ -58,3 +58,14 @@ a supplied evidence-bound acceptance ledger, lexical fields remain unresolved or
 marked as unconfirmed legacy previews. All current 4,843 rows still require review.
 No audio is downloaded or package imported. Read [steps 7–9 evidence](docs/STEPS_7_9_RESULTS.md)
 and [lexical policy](docs/LEXICAL_POLICY.md) before using these artifacts.
+
+## Current readiness and review workflow
+
+See [project state and next steps](PROJECT_STATE_REPORT.md). The experimental
+4,843-note package builds and imports, but all candidates remain NeedsReview;
+no trusted personal-study deck or public release is certified. Source permission,
+human lexical/context/listening review and actual mobile/accessibility gates remain
+open. The implemented [versioned review workflow](docs/REVIEW_WORKFLOW.md) preserves
+all278 legacy records. Do not use the retired root CSV review writers.
+[Distribution/readiness instructions](docs/DISTRIBUTION_READINESS.md) explain the
+source notices, explicit rights evidence and blocked-gate report.
